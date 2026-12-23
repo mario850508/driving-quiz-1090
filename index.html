@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>駕照筆試 1090 題</title>
+<meta name="description" content="汽車駕照筆試題庫練習網頁，1090 題三選一，分 23 份練習，看圖題附圖片，每個選項都有解析。有錯題本、加入複習、40 題模擬考與成績，作答進度存在自己的瀏覽器。">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eceef2,#14161a);--card:light-dark(#fff,#21242a);--ink:light-dark(#16181c,#f0f1f3);--mute:light-dark(#555b66,#a6abb4);
+--navy:light-dark(#16284a,#2b4780);--yel:#f5c400;--ok:light-dark(#17753f,#5cc98a);--no:light-dark(#c22c1b,#ff8a78);--bd:light-dark(#ccd1da,#3a3f47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;overflow-x:clip}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+header{background:#16284a;color:#fff;padding:20px 16px 22px}
+.in{max-width:760px;margin:0 auto}
+h1{font-size:clamp(27px,7.5vw,36px);line-height:1.15;margin:0}
+.nums{display:flex;gap:26px;margin:16px 0 12px}
+.nums b{display:block;font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+.nums span{font-size:14px;color:#c9d2e6}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#ffffff26}
+.bar i{display:block;background:#4fbf7f}.bar i+i{background:#ff7a66}
+#sync{font-size:14px;margin-top:10px;color:#c9d2e6}
+main{max-width:760px;margin:0 auto;padding:16px 16px 60px}
+.big{display:block;width:100%;min-height:64px;border:0;border-radius:14px;background:var(--yel);color:#16181c;font-weight:700;font-size:20px;padding:12px 16px;text-align:left}
+.big small{display:block;font-size:14px;font-weight:400}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 24px}
+.btn{min-height:52px;border:2px solid var(--bd);border-radius:12px;background:var(--card);font-weight:700;padding:10px 12px;width:100%}
+.btn small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.btn.main{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.on{border-color:var(--yel);background:color-mix(in srgb,var(--yel) 25%,var(--card))}
+.btn:disabled{opacity:.5;cursor:default}
+h2{font-size:21px;margin:26px 0 10px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.u{border:1px solid var(--bd);border-radius:12px;background:var(--card);padding:10px 12px;text-align:left}
+.u div{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}
+.u b{font-size:17px}
+.u .bar{display:flex;height:8px;background:var(--bg);margin-top:6px}
+.u .bar i{background:var(--ok)}.u .bar i+i{background:var(--no)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+.note{font-size:15px;color:var(--mute);margin:4px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;color:var(--mute);font-size:15px}
+.top button{border:0;background:none;min-height:44px;padding:0 8px 0 0;font-weight:700;color:var(--ink)}
+.q{font-size:21px;font-weight:700;line-height:1.5;margin:0 0 12px}
+.pic{display:block;max-width:100%;max-height:min(300px,38vh);margin:0 auto 12px;border-radius:10px;background:#fff}
+.ob{display:block;width:100%;text-align:left;min-height:58px;font-size:18px;line-height:1.5;padding:12px 14px;margin:10px 0;border-radius:12px;border:2px solid var(--bd);background:var(--card)}
+.ob:disabled{cursor:default;opacity:1;color:var(--ink)}
+.ob.sel{border-color:var(--navy);background:color-mix(in srgb,var(--navy) 16%,var(--card))}
+.ob.r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.ob.w{border-color:var(--no);background:color-mix(in srgb,var(--no) 14%,var(--card))}
+.ob p{margin:6px 0 0;font-size:16px;color:var(--mute)}.ob.r p{color:var(--ink)}
+.fb{font-size:20px;font-weight:700;margin:12px 0 4px}.ok{color:var(--ok)}.no{color:var(--no)}
+.nav{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;background:var(--bg);padding:10px 0 12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
+input[type=checkbox]{width:22px;height:22px;accent-color:#16284a}
+.it{border-top:1px solid var(--bd);padding:14px 0}.it:first-child{border-top:0}
+.it .pic{max-height:150px;margin:8px 0}
+.score{font-size:76px;font-weight:900;line-height:1}
+textarea{width:100%;height:90px;border:2px solid var(--bd);border-radius:12px;background:var(--bg);padding:10px;font-size:16px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header id="hd"><div class="in">
+ <h1>駕照筆試 1090 題</h1>
+ <div class="nums"><div><b id="nD">0</b><span>做過</span></div><div><b id="nO">0</b><span>答對</span></div><div><b id="nW">0</b><span>錯題</span></div></div>
+ <div class="bar"><i id="bO"></i><i id="bW"></i></div>
+ <div id="sync" role="status">進度存在這台手機（或電腦）的瀏覽器</div>
+</div></header>
+<main id="m"><p>題目載入中…</p></main>
+<script>
+{
+const $=i=>document.getElementById(i),m=$('m');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U=[[1,50],[51,100],[101,150],[151,200],[201,250],[251,300],[301,350],[351,400],[401,424],[425,474],[475,524],[525,574],[575,624],[625,654],[655,704],[705,754],[755,804],[805,854],[855,904],[905,954],[955,1004],[1005,1054],[1055,1090]];
+const PART=[[0,'架構一　正確觀念與態度'],[9,'架構二　主動停讓文化'],[14,'架構三　安全駕駛能力']];
+const uOf=n=>U.findIndex(([a,b])=>n>=a&&n<=b),uid2=u=>'u'+String(u+1).padStart(2,'0');
+let Q={},IMG=null,view='home',ses=null;
+// 進度：a[題號]=[選了哪個(-1=沒作答),答對1/0,時間]；r[題號]=[要複習1/0,時間]；last=[題號,時間]；h=模擬考成績
+const LK='bs1090_v1';let P={a:{},r:{},last:null,h:[]};
+try{const s=JSON.parse(localStorage.getItem(LK));if(s&&s.a)P=Object.assign(P,s)}catch(e){}
+const keep=()=>{try{localStorage.setItem(LK,JSON.stringify(P))}catch(e){}};
+let auto=true;try{auto=localStorage.getItem('bs1090_auto')!=='0'}catch(e){}
+
+// ---------- 同步：每份題目一筆，只送有變的題；兩邊都有時以較新的時間為準
+const SRV={a:{},r:{},last:null,h:[]};let db=null,uid=null,ready=false,busy=false,timer=null,fail=0;
+const say=t=>{$('sync').textContent=t};
+const good=(v,k)=>Array.isArray(v)&&v.length===k&&v.every(x=>typeof x==='number'&&isFinite(x));
+function mergeH(a,b){const s=new Map();for(const x of[...(a||[]),...(b||[])])if(good(x,4))s.set(x[0],x);return[...s.values()].sort((x,y)=>x[0]-y[0]).slice(-60)}
+function take(id,d){let ch=false;
+  for(const[f,k]of[['a',3],['r',2]])for(const n in(d[f]||{})){const v=d[f][n];if(!good(v,k)||!(+n>=1&&+n<=1090))continue;SRV[f][n]=v;const c=P[f][n];if(!c||v[k-1]>c[k-1]){P[f][n]=[...v];ch=true}}
+  if(id==='meta'){if(good(d.last,2)){SRV.last=d.last;if(!P.last||d.last[1]>P.last[1]){P.last=[...d.last];ch=true}}SRV.h=mergeH([],d.h);const h=mergeH(P.h,SRV.h);if(h.length!==P.h.length){P.h=h;ch=true}}
+  return ch}
+function diff(){const o={};const put=(id,f,n,v)=>{((o[id]||(o[id]={}))[f]||(o[id][f]={}))[n]=v};
+  for(const[f,k]of[['a',3],['r',2]])for(const n in P[f]){const s=SRV[f][n];if(!s||P[f][n][k-1]>s[k-1])put(uid2(uOf(+n)),f,n,P[f][n])}
+  if(P.last&&(!SRV.last||P.last[1]>SRV.last[1]))(o.meta||(o.meta={})).last=P.last;
+  if(P.h.length&&P.h.some(x=>!SRV.h.some(y=>y[0]===x[0])))(o.meta||(o.meta={})).h=mergeH(P.h,SRV.h);
+  return o}
+let ro=false;
+async function flush(){if(!ready||busy||ro)return;busy=true;const o=diff(),ids=Object.keys(o);
+  try{for(const id of ids){const ref=db.doc('data/users/'+uid+'/'+id);say('存到網路中…');
+      const sn=await ref.get();if(sn.exists)await ref.update(o[id]);else await ref.set(o[id]);take(id,o[id])}
+    fail=0;say('進度已存到網路，手機和電腦接著做')}
+  catch(e){if(e&&(e.code==='invalid_argument'||e.code==='not_granted')){ro=true;busy=false;say('用分享連結開的：進度存在這台裝置的瀏覽器（換手機或清除瀏覽資料會不見）');return}fail++;say(e&&e.code==='quota_exceeded'?'網路空間滿了，進度先存在這台':'暫時連不上，進度先存在這台，連上會自動補存');if(fail<8)sched(4000*fail)}
+  busy=false;if(!fail&&Object.keys(diff()).length)sched(300)}
+function sched(ms=900){clearTimeout(timer);timer=setTimeout(flush,ms)}
+const local=()=>say('進度存在這台手機（或電腦）的瀏覽器，清除瀏覽資料會不見');
+async function link(){try{const c=window.claude;if(!c){local();return}
+    const[d,us]=await Promise.all([c.use('db'),c.use('user')]);uid=us?await us.id():null;if(!d||!uid){local();return}db=d;
+    try{if(us&&us.isOwner&&!(await us.isOwner())&&(await us.can('data.write'))===false){ro=true;say('用分享連結開的：進度存在這台裝置的瀏覽器（換手機或清除瀏覽資料會不見）');return}}catch(e){}
+    const slow=setTimeout(()=>{if(!ready)say('還在讀取網路上的進度…先做題沒關係，會自動合併')},10000);
+    db.collection('data/users/'+uid).onSnapshot(s=>{let ch=false;for(const x of s.docs)if(take(x.id,x.data()||{}))ch=true;
+      if(!s.metadata.fromCache&&!ready){ready=true;clearTimeout(slow);say('進度已存到網路，手機和電腦接著做');sched(50)}
+      if(ch){keep();stat();if(view==='home')home()}},()=>{clearTimeout(slow);ready=false;say('同步中斷了，進度先存在這台，重新整理網頁會再連線')})
+  }catch(e){local()}}
+const touch=()=>{keep();stat();sched()};
+function rec(n,k){const now=Date.now();P.a[n]=[k,k===Q[n].a?1:0,now];P.last=[n,now];touch()}
+const isW=n=>P.a[n]&&!P.a[n][1],isR=n=>!!(P.r[n]&&P.r[n][0]);
+const tog=n=>{P.r[n]=[isR(n)?0:1,Date.now()];touch()};
+
+function stat(){let d=0,o=0;for(const n in P.a){d++;if(P.a[n][1])o++}$('nD').textContent=d;$('nO').textContent=o;$('nW').textContent=d-o;$('bO').style.width=o/10.9+'%';$('bW').style.width=(d-o)/10.9+'%'}
+const bookList=()=>[...new Set([...Object.keys(P.a).filter(isW),...Object.keys(P.r).filter(isR)].map(Number))].sort((a,b)=>a-b);
+const go=(v,h)=>{view=v;$('hd').classList.toggle('hide',v!=='home');m.innerHTML=h;scrollTo(0,0)};
+const back='<button data-x="home">‹ 回首頁</button>';
+
+function home(){
+  const y=view==='home'?scrollY:0;
+  let nx=P.last?P.last[0]:1;if(P.a[nx]){let k=nx;while(k<=1090&&P.a[k])k++;if(k>1090){k=1;while(k<=1090&&P.a[k])k++}nx=k}
+  const bk=bookList().length,last=P.h.slice(-1)[0];
+  go('home',`${nx>1090?'<div class="card"><b>1090 題全部做過一遍了！</b><p class="note">接下來練錯題，或考模擬考。</p></div>':`<button class="big" data-go="${nx}">${P.last?'接著做':'開始做'}　第 ${nx} 題<small>筆試${String(uOf(nx)+1).padStart(2,'0')}，答完馬上看解析</small></button>`}
+  <div class="two"><button class="btn" data-x="book">錯題本<small>${bk} 題要複習</small></button><button class="btn" data-x="exam">模擬考 40 題<small>${last?'上次 '+last[1]+' 分':'85 分及格'}</small></button></div>
+  ${U.map(([a,b],u)=>{let o=0,w=0;for(let n=a;n<=b;n++){if(P.a[n])P.a[n][1]?o++:w++}const t=b-a+1,p=PART.find(x=>x[0]===u);
+    return(p?(u?'</div>':'')+`<h2>${p[1]}</h2><div class="units">`:'')+`<button class="u" data-u="${u}"><div><b>筆試${String(u+1).padStart(2,'0')}</b><span>${o+w} / ${t}</span></div><div><span>第 ${a}～${b} 題</span>${w?`<span class="no">錯 ${w}</span>`:''}</div><div class="bar"><i style="width:${o/t*100}%"></i><i style="width:${w/t*100}%"></i></div></button>`}).join('')}</div>
+  <h2>其他</h2>
+  <div class="card"><div class="row"><label for="jn">直接到第</label><input id="jn" type="number" inputmode="numeric" min="1" max="1090" style="width:100px;min-height:44px;border:2px solid var(--bd);border-radius:10px;background:var(--bg);padding:0 10px;font-size:17px"><button class="btn" style="width:auto" data-x="jump">題</button></div>
+  <details id="imp" hidden><summary>把電腦舊網站的進度搬過來</summary><p class="note">在電腦打開「駕照學習網站」→ 筆試錯題本 → 按「複製進度」，再用電腦打開這一頁，貼在下面。搬一次，手機也會看到。</p><textarea id="code" placeholder="在這裡貼上"></textarea><button class="btn main" data-x="import">匯入進度</button><p class="note" id="impMsg" role="status"></p></details></div>`);
+  scrollTo(0,y)}
+
+// ---------- 練習
+function start(list,i,title,from,fresh){ses={list,i,title,from,fresh,done:{},exam:false};ask()}
+const pic=n=>Q[n].i?(IMG?`<img class="pic" alt="第 ${n} 題的圖" src="${esc(IMG[n]||'')}">`:`<p class="note">圖片載入中…</p>`):'';
+function ask(){const s=ses,n=s.list[s.i],q=Q[n];clearTimeout(s.tm);
+  if(s.exam){const c=s.done[n];go('exam',`<div class="top"><button data-x="quit">‹ 不考了</button><span>第 ${s.i+1} / ${s.list.length} 題</span></div><p class="q">${esc(q.s)}</p>${pic(n)}${q.o.map((o,k)=>`<button class="ob ${c===k?'sel':''}" data-k="${k}">${k+1}．${esc(o)}</button>`).join('')}<div class="nav"><button class="btn" data-x="prev" ${s.i?'':'disabled'}>上一題</button><span></span><button class="btn main" data-x="next">${s.i+1<s.list.length?'下一題':'交卷'}</button></div>`);return}
+  const c=s.done[n]!=null?s.done[n]:(!s.fresh&&P.a[n]?P.a[n][0]:null),dn=c!=null;
+  go('quiz',`<div class="top">${s.from==='book'?'<button data-x="book">‹ 錯題本</button>':back}<span>${esc(s.title)}　${s.i+1} / ${s.list.length}</span></div>
+  <div class="note">第 ${n} 題</div><p class="q">${esc(q.s)}</p>${pic(n)}
+  ${q.o.map((o,k)=>`<button class="ob ${dn?(k===q.a?'r':k===c?'w':''):''}" data-k="${k}" ${dn?'disabled':''}>${k+1}．${esc(o)}${dn&&q.e[k]?`<p>${esc(q.e[k])}</p>`:''}</button>`).join('')}
+  ${dn?`<div class="fb ${c===q.a?'ok':'no'}" role="status">${c===q.a?'答對了！':c<0?'之前沒作答，答案是 '+(q.a+1):'答錯了，答案是 '+(q.a+1)}</div>`:''}
+  <div class="row"><button class="btn ${isR(n)?'on':''}" style="width:auto" data-x="rev">${isR(n)?'已加入複習（按一下取消）':'加入複習'}</button>${dn?'<button class="btn" style="width:auto" data-x="redo">這題重做</button>':''}<label><input type="checkbox" id="au" ${auto?'checked':''}>答對自動下一題</label></div>
+  <div class="nav"><button class="btn" data-x="prev" ${s.i?'':'disabled'}>上一題</button><span></span><button class="btn main" data-x="next">${s.i+1<s.list.length?(dn?'下一題':'先跳過'):'做完了'}</button></div>`)}
+function pick(k){const s=ses,n=s.list[s.i];if(s.exam){s.done[n]=k;m.querySelectorAll('.ob').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));return}
+  if(m.querySelector('.ob:disabled'))return;s.done[n]=k;rec(n,k);const y=scrollY;ask();if(k===Q[n].a){scrollTo(0,y);if(auto&&s.i+1<s.list.length){const i=s.i;s.tm=setTimeout(()=>{if(ses===s&&view==='quiz'&&s.i===i){s.i++;ask()}},900)}}else{const f=m.querySelector('.ob.w');if(f)f.scrollIntoView({block:'center'})}}
+function end(){const s=ses,ds=Object.keys(s.done).map(Number),ok=ds.filter(n=>s.done[n]===Q[n].a).length;
+  if(s.exam){const sc=Math.round(ok/s.list.length*1000)/10,now=Date.now();for(const n of s.list){const k=s.done[n]==null?-1:s.done[n];P.a[n]=[k,k===Q[n].a?1:0,now]}P.h=mergeH(P.h,[[now,sc,ok,s.list.length]]);touch();
+    const w=s.list.filter(n=>s.done[n]!==Q[n].a);go('result',`<div class="top">${back}</div><div class="card"><div class="score ${sc>=85?'ok':'no'}">${sc}</div><p><b>${sc>=85?'及格！':'還沒及格，再練一下錯的題。'}</b>　答對 ${ok} 題，錯 ${w.length} 題（85 分及格）</p></div>${w.length?`<button class="btn main" data-x="rw">重做這次錯的題</button><h2>這次錯的題</h2><div class="card">${w.map(n=>item(n,s.done[n]==null?-1:s.done[n])).join('')}</div>`:''}`);s.w=w;return}
+  go('result',`<div class="top">${back}</div><div class="card"><h2 style="margin-top:0">${esc(s.title)}做完了</h2><p>這次作答 ${ds.length} 題，答對 ${ok} 題。</p></div>${s.from==='book'?'<button class="btn main" data-x="book">回錯題本</button>':'<button class="btn main" data-x="home">回首頁選下一份</button>'}`)}
+const item=(n,k)=>{const q=Q[n];return`<div class="it"><div class="note">第 ${n} 題${isR(n)?'　自己加入複習':''}</div><b>${esc(q.s)}</b>${pic(n)}${k!=null&&k!==q.a?`<div class="no">${k<0?'沒作答':'你選：'+(k+1)+'．'+esc(q.o[k])}</div>`:''}<div class="ok">正確：${q.a+1}．${esc(q.o[q.a])}</div>${q.e[q.a]?`<p class="note">${esc(q.e[q.a])}</p>`:''}${view==='book'&&isR(n)?`<button class="btn" style="width:auto" data-un="${n}">移出複習</button>`:''}</div>`};
+let more=40;
+function book(keepY){const y=keepY?scrollY:0,l=bookList();view='book';go('book',`<div class="top">${back}<span>共 ${l.length} 題</span></div><h2 style="margin-top:0">錯題本</h2>${l.length?`<button class="big" data-x="bq">重做全部 ${l.length} 題<small>答對就會從錯題本拿掉；自己加入複習的題要按「移出複習」</small></button><div class="card" style="margin-top:14px">${l.slice(0,more).map(n=>item(n,P.a[n]?P.a[n][0]:null)).join('')}</div>${l.length>more?'<button class="btn" data-x="more">再看 40 題</button>':''}`:'<div class="card">目前沒有錯題。答錯的題目會自動出現在這裡。</div>'}${P.h.length?`<h2>模擬考成績</h2><div class="card">${P.h.slice(-10).reverse().map(x=>{const d=new Date(x[0]);return`<div class="note">${d.getMonth()+1}/${d.getDate()}　<b class="${x[1]>=85?'ok':'no'}">${x[1]} 分</b>（答對 ${x[2]} / ${x[3]}）</div>`}).join('')}</div>`:''}`);scrollTo(0,y)}
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function openU(u,n){const[a,b]=U[u],l=[];for(let i=a;i<=b;i++)l.push(i);let i=n?n-a:l.findIndex(x=>!P.a[x]);const all=i<0;start(l,all?0:i,'筆試'+String(u+1).padStart(2,'0'),'home',all)}
+function imp(){const t=$('code').value.trim(),o=$('impMsg');let d;try{d=JSON.parse(t)}catch(e){o.textContent='貼的內容不完整，請回電腦再按一次「複製進度」。';return}
+  if(!d||d.k!=='bishi'||typeof d.a!=='object'){o.textContent='這不是進度資料，請按「複製進度」再貼一次。';return}let c=0;
+  for(const n in d.a){const v=d.a[n];if(!Q[n]||!Array.isArray(v))continue;const k=+v[0],t=+v[2]||1;if(!(k>=-1&&k<=2))continue;if(!P.a[n]||t>P.a[n][2]){P.a[n]=[k,v[1]?1:0,t];c++}}
+  for(const n of d.r||[])if(Q[n]&&!P.r[n])P.r[n]=[1,Date.now()];
+  if(Q[d.last]&&!P.last)P.last=[+d.last,2];touch();home();$('imp').open=true;$('impMsg').textContent=`搬好了，新增 ${c} 題的紀錄。`;$('impMsg').scrollIntoView({block:'center'})}
+
+m.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.k!=null)return pick(+d.k);if(d.u!=null)return openU(+d.u);if(d.go)return openU(uOf(+d.go),+d.go);if(d.un){tog(+d.un);return book(true)}
+  const s=ses;switch(d.x){case'home':return home();case'book':more=40;return book();case'more':more+=40;return book(true);case'bq':return start(shuf(bookList()),0,'錯題重做','book',true);
+    case'exam':ses={list:shuf(Object.keys(Q).map(Number)).slice(0,40),i:0,done:{},exam:true};return ask();case'rw':return start(s.w,0,'重做錯題','home',true);
+    case'prev':s.i--;return ask();case'next':if(s.i+1<s.list.length){s.i++;return ask()}
+      if(s.exam){const lf=s.list.filter(n=>s.done[n]==null).length;if(lf&&!d.s){d.s=1;b.textContent=`還有 ${lf} 題沒答，確定交卷？`;return}}return end();
+    case'quit':if(!d.s){d.s=1;b.textContent='再按一次就離開（不計分）';return}return home();
+    case'rev':{const y=scrollY;clearTimeout(s.tm);tog(s.list[s.i]);ask();return scrollTo(0,y)}
+    case'redo':{const n=s.list[s.i],o=s.fresh;delete s.done[n];s.fresh=true;ask();s.fresh=o;return}
+    case'jump':{const n=Math.round(+$('jn').value);if(Q[n])openU(uOf(n),n);return}case'import':return imp()}});
+m.addEventListener('change',e=>{if(e.target.id==='au'){auto=e.target.checked;try{localStorage.setItem('bs1090_auto',auto?'1':'0')}catch(x){}}});
+addEventListener('keydown',e=>{if(!['quiz','exam'].includes(view)||/INPUT|TEXTAREA/.test(e.target.tagName))return;const k='123'.indexOf(e.key);if(k>=0){pick(k);e.preventDefault()}else if(e.key==='ArrowRight'){const b=m.querySelector('[data-x=next]');if(b)b.click()}else if(e.key==='ArrowLeft'){const b=m.querySelector('[data-x=prev]');if(b&&!b.disabled)b.click()}});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});addEventListener('online',()=>{fail=0;sched(100)});
+
+stat();
+(async()=>{try{const r=await fetch('q.json');for(const q of await r.json())Q[q.n]=q}catch(e){m.innerHTML='<p>題目載入失敗，請檢查網路後重新整理。</p>';return}
+  home();local();
+  for(let i=0;i<3&&!IMG;i++)try{const t={};for(const x of await(await fetch('img.json')).json())t[x.n]=x.d;IMG=t}catch(e){await new Promise(r=>setTimeout(r,2000))}
+  if(IMG&&(view==='quiz'||view==='exam')&&Q[ses.list[ses.i]].i){const y=scrollY,p=[...m.querySelectorAll('.note')].find(x=>x.textContent==='圖片載入中…');if(p)p.outerHTML=pic(ses.list[ses.i]);scrollTo(0,y)}
+})();
+}
+</script>
+</body>
+</html>
