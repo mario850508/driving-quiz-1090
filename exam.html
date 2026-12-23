@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>駕照場考測驗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 考場教練，直接、清楚、鼓勵
+   IDEA: 考場的柏油路面＋黃色標線＋扣分牌
+   PICTURE: 題目卡本身，上方一條像道路的進度線
+   COLOUR and TYPE: 柏油灰底、標線黃、扣分紅；Noto Sans TC
+   LAYOUT: 單欄，手機優先，選項大按鈕 */
+:root{color-scheme:light dark;
+--bg:light-dark(#eceae4,#17181a);--card:light-dark(#ffffff,#232528);--ink:light-dark(#1b1c1e,#f1f0ec);
+--mute:light-dark(#5d6066,#a5a8ad);--road:#2e3135;--line:#f5c400;--red:#d7301f;--ok:#1f8a4c;--bd:light-dark(#d6d3cb,#3a3d42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+.nt summary{cursor:pointer}.nt .steps>li{margin:10px 0}.nt ul{margin:4px 0;padding-left:20px}.nt .say{background:color-mix(in srgb,var(--line) 45%,transparent);padding:1px 5px;border-radius:5px;font-weight:700}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+header{background:var(--road);color:#fff;padding:22px max(5vw,16px) 0}
+header h1{margin:0;font-size:clamp(28px,6vw,40px);line-height:1.1;font-weight:900}
+header p{margin:6px 0 16px;color:#cfd2d6;font-size:15px}
+.dash{height:10px;background:repeating-linear-gradient(90deg,var(--line) 0 34px,transparent 34px 58px)}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;margin-bottom:16px}
+h2{font-size:22px;margin:0 0 10px;line-height:1.3}
+.btn{display:block;width:100%;min-height:52px;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--ink);
+font:inherit;font-size:17px;text-align:left;padding:12px 16px;margin:10px 0;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+.btn.main{background:var(--road);color:#fff;border-color:var(--road);text-align:center;font-weight:700}
+.btn.alt{text-align:center;font-weight:700}
+.btn.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.btn.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
+.btn:disabled{cursor:default;opacity:1}
+.btn small{color:var(--mute);font-weight:400}
+.prog{display:flex;justify-content:space-between;font-size:15px;color:var(--mute);margin-bottom:6px}
+.bar{height:12px;background:var(--road);border-radius:6px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--line);transition:width .3s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:20px;background:var(--bg);color:var(--mute);margin-bottom:8px}
+.q{font-size:20px;font-weight:700;line-height:1.45;margin:4px 0 6px}
+.fb{border-left:5px solid var(--ok);padding:10px 14px;background:var(--bg);border-radius:6px;margin-top:12px}
+.fb.no{border-color:var(--red)}
+.fb b{display:block;margin-bottom:4px}
+.score{font-size:clamp(64px,18vw,96px);font-weight:900;line-height:1;margin:6px 0}
+.pass{color:var(--ok)}.fail{color:var(--red)}
+.wl{padding:0;list-style:none;margin:0}
+.wl li{border-top:1px solid var(--bd);padding:12px 0}
+.wl .a{color:var(--ok);font-weight:700}
+.wl .y{color:var(--red)}
+.hist{display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:8px}
+.hist div{flex:1;background:var(--line);border-radius:4px 4px 0 0;position:relative;min-height:4px}
+.hist div.low{background:var(--red)}
+.hist span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:12px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.row .btn{margin:0}
+</style>
+</head>
+<body>
+<header><h1>駕照場考測驗</h1><p>題目都出自「汽車駕照場考重點筆記」影片內容，每次題目和選項順序都會打亂。</p><div class="dash"></div></header>
+<p style="max-width:760px;margin:10px auto 0;padding:0 16px"><a href="./" style="font-weight:700;color:inherit">‹ 回筆試 1090 題</a></p><main id="app"><div class="card">載入中…</div></main>
+<script>
+{
+// [題目, 正確答案, 錯誤選項1, 錯誤選項2, 說明, 分類]
+const BANK=[
+["場考的滿分和及格分數是多少？","滿分一百分，七十分及格","滿分一百分，六十分及格","滿分一百分，八十分及格","滿分一百分，七十分及格。","基本規則"],
+["扣幾分的項目，犯一次就直接不及格？","扣三十二分","扣十六分","扣八分","扣三十二分，就直接不及格。","基本規則"],
+["扣十六分的項目，犯幾次會不及格？","兩次","一次","三次","十六分的項目最多只能錯一次，犯兩次就不及格（扣三十二分）。","基本規則"],
+["場考第一項考什麼？","平行路邊停車","倒車入庫","曲線進退（S彎）","考驗順序：一平行路邊停車、二倒車入庫、三曲線進退、四交叉路口、五鐵路平交道、六上下坡道、七換檔穩定、八斑馬線、九起終點。","考驗順序"],
+["倒車入庫的下一項是什麼？","曲線進退（S彎）","交叉路口","上下坡道","順序是：平行路邊停車 → 倒車入庫 → 曲線進退。","考驗順序"],
+["鐵路平交道是第幾項？","第五項","第三項","第七項","第四項交叉路口，第五項鐵路平交道，第六項上下坡道。","考驗順序"],
+["斑馬線（第八項）之後是哪一項？","起終點","換檔穩定","上下坡道","第八項斑馬線，第九項起終點。","考驗順序"],
+["上車前沒有察看車輛四周、車底、輪胎有沒有異物，扣幾分？","扣三十二分","扣十六分","扣四分","行車前檢查，扣三十二分的第一項。","行車前檢查"],
+["沒有繫安全帶，扣幾分？","扣三十二分","扣十六分","扣八分","沒有繫安全帶，扣三十二分。","行車前檢查"],
+["起駛前沒有打方向燈，扣幾分？","扣三十二分","扣十六分","扣四分","起駛前沒有打方向燈，扣三十二分。","行車前檢查"],
+["起駛前沒有轉頭看後照鏡、檢查死角，也沒有暫停讓車輛行人先過，扣幾分？","扣三十二分","扣十六分","扣八分","起駛前要轉頭看後照鏡、檢查死角、注意前後左右，沒做扣三十二分。","行車前檢查"],
+["自排車發動引擎時沒有在P檔，或沒有踩煞車，扣幾分？","扣十六分","扣三十二分","扣四分","自排車發動時要在P檔並踩煞車，沒做扣十六分。","行車前檢查"],
+["起駛前沒有放開手煞車，或沒有檢查煞車作用，扣幾分？","扣十六分","扣三十二分","扣八分","起駛前沒放手煞車或沒檢查煞車作用，扣十六分。","行車前檢查"],
+["起駛前沒有調整座椅、頭枕、後照鏡，扣幾分？","扣四分","扣八分","扣十六分","沒有調整座椅、頭枕、後照鏡扣四分，要一邊口誦一邊做動作。","行車前檢查"],
+["起駛前檢查儀表，正確做法是？","一邊口誦，一邊用手指出來","看一眼確認就好","只要嘴巴念出來就好","檢查儀表要一邊口誦，一邊用手指出來，沒做扣四分。","行車前檢查"],
+["起駛前要檢查的儀表包括哪些？","溫度、油量、煞車、充電、機油","時速、轉速、里程","胎壓、冷氣、音響","儀表檢查：溫度、油量、煞車、充電、機油。","行車前檢查"],
+["平行路邊停車時車輪壓到管線，或沒有停進指定範圍，扣幾分？","扣十六分","扣三十二分","扣八分","路邊停車壓線或沒停進範圍，扣十六分。","路邊停車・倒車入庫"],
+["平行路邊停車和倒車入庫，可以倒車幾次？","只能倒車一次完成","最多兩次","不限次數，停好就好","只能倒車一次完成。","路邊停車・倒車入庫"],
+["倒車入庫時不小心壓線了，接下來要怎麼做？","繼續做完，前輪要停進線內","馬上停車等考官","開出來重新倒一次","壓線之後還是要繼續做完，前輪要停進線內。","路邊停車・倒車入庫"],
+["倒車入庫時熄火，怎麼扣分？","扣八分，每次都扣","扣八分，只扣一次","扣十六分","熄火扣八分，每次都扣。","路邊停車・倒車入庫"],
+["S彎（曲線進退）前進時車輪壓到管線，扣幾分？","扣三十二分","扣十六分","扣八分","S彎前進壓線扣三十二分，一次就不及格。","曲線進退（S彎）"],
+["普通小型車在S彎倒車時車輪壓到管線，扣幾分？","不扣分","扣三十二分","扣十六分","倒車壓線原本扣十六分，但是普通小型車不扣分。","曲線進退（S彎）"],
+["普通小型車在S彎倒車時往前修正，怎麼扣分？","扣八分，每次都扣","扣十六分","不扣分","倒車時往前修正扣八分，每次都扣。","曲線進退（S彎）"],
+["S彎倒車往前修正之後，要從倒車起點重來嗎？","不用，修正後繼續倒","要，從倒車起點重來","要，整個S彎重考","修正後不用從倒車起點重來。","曲線進退（S彎）"],
+["S彎中途停車，最多扣幾次？","最多扣兩次","只扣一次","每次都扣，沒有上限","中途熄火或停車扣八分；熄火每次都扣，停車最多扣兩次。","曲線進退（S彎）"],
+["曲巷調頭，普通小型車要考嗎？","免考","必考","考官抽考","曲巷調頭，普通小型車免考。","曲線進退（S彎）"],
+["交叉路口闖紅燈，扣幾分？","扣三十二分","扣十六分","扣八分","闖紅燈，扣三十二分。","交叉路口"],
+["紅燈停車時，前輪超過停止線，扣幾分？","扣三十二分","扣十六分","扣八分","紅燈停車前輪超過停止線，扣三十二分。","交叉路口"],
+["到鐵路平交道沒有停車察看，扣幾分？","扣三十二分","扣十六分","扣八分","沒有停車察看或闖越平交道，扣三十二分。","鐵路平交道"],
+["在平交道上停車、換檔或熄火，扣幾分？","扣三十二分","扣十六分","扣八分","在平交道上停車、換檔或熄火，扣三十二分。","鐵路平交道"],
+["接近平交道沒有減速慢行，扣幾分？","扣十六分","扣三十二分","扣八分","接近平交道沒減速扣十六分；要放開油門、輕踩煞車。","鐵路平交道"],
+["看到平交道標誌或標線後，車速要在多少以下？","十五公里以下","三十公里以下","二十五公里以下","看到平交道標誌或標線後，車速要在十五公里以下。","鐵路平交道"],
+["平交道停好後，起駛前沒有轉頭看後照鏡、檢查死角，扣幾分？","扣三十二分","扣十六分","扣四分","平交道起駛前沒有轉頭看後照鏡、檢查死角、注意車輛行人，扣三十二分。","鐵路平交道"],
+["下坡放空檔行駛，或把引擎熄火，扣幾分？","扣三十二分","扣十六分","扣八分","下坡放空檔或熄火，扣三十二分。","上下坡道"],
+["上坡時車子倒退多少以上，會扣十六分？","十五公分以上","三十公分以上","五十公分以上","上坡倒退十五公分以上扣十六分，每次都扣。","上下坡道"],
+["在坡道上熄火，怎麼扣分？","扣十六分，每次都扣","扣八分","扣三十二分","在坡道上熄火，扣十六分，每次都扣。","上下坡道"],
+["上下坡道沒有停在限定範圍內，扣幾分？","扣十六分","扣三十二分","扣八分","沒有停在限定範圍內，扣十六分。","上下坡道"],
+["換檔穩定測試中，行駛時車輪壓到管線或熄火，扣幾分？","扣三十二分","扣十六分","扣八分","換檔測試行駛中壓線或熄火，扣三十二分。","換檔穩定"],
+["手排車換檔測試，要在幾公尺內依序換到三檔？","四十五公尺","三十公尺","一百公尺","手排車在四十五公尺內沒有依序換到三檔，扣十六分。","換檔穩定"],
+["「手排車四十五公尺內換到三檔」的規定，自排車要不要遵守？","不適用","也要，沒做扣十六分","也要，沒做扣八分","這條自排車不適用。","換檔穩定"],
+["經過斑馬線沒有減速慢行，或沒有暫停讓行人先過，扣幾分？","扣三十二分","扣十六分","扣八分","斑馬線沒減速或沒讓行人，扣三十二分。","斑馬線"],
+["斑馬線前停車時，車頭超過停止線，扣幾分？","扣三十二分","扣十六分","扣八分","停車時車頭超過停止線，扣三十二分。","斑馬線"],
+["轉彎、變換車道前沒有打方向燈，或沒有轉頭看後照鏡、檢查死角，扣幾分？","扣三十二分","扣十六分","扣八分","轉彎、變換車道前沒打方向燈或沒轉頭看，扣三十二分。","轉彎・變換車道"],
+["轉彎、變換車道後，方向燈還一直亮著，怎麼扣分？","扣十六分，每次都扣","扣三十二分","扣四分","轉彎後方向燈還亮著，扣十六分，每次都扣。","轉彎・變換車道"],
+["下車時開車門，正確做法是？","先留意人車，兩段式開門","一次把門推開","等考官幫忙開門","開車門前沒有留意人車扣三十二分，下車要兩段式開門。","全程道路行駛"],
+["行駛中車輪壓到實線，扣幾分？","扣三十二分","扣十六分","扣八分","壓到實線扣三十二分。","全程道路行駛"],
+["行駛中車輪壓到虛線，扣幾分？","扣十六分","扣三十二分","扣八分","壓到虛線扣十六分（實線才是三十二分）。","全程道路行駛"],
+["開車時用手機，扣幾分？","扣三十二分","扣十六分","扣八分","超速或危險駕駛，例如開車時用手機，扣三十二分。","全程道路行駛"],
+["沒有完成考驗，或漏考任何一科，扣幾分？","扣三十二分","扣十六分","扣八分","沒有完成考驗或漏考任何一科，扣三十二分。","全程道路行駛"],
+["用左腳踩煞車，扣幾分？","扣十六分","扣八分","扣三十二分","用左腳踩煞車，扣十六分。","全程道路行駛"],
+["前進中換到倒檔，扣幾分？","扣十六分","扣八分","扣三十二分","前進中換到倒檔，扣十六分。","全程道路行駛"],
+["單手握方向盤，扣幾分？","扣十六分","扣四分","扣八分","單手握方向盤，扣十六分。","全程道路行駛"],
+["終點停車後，下車前沒熄火、沒拉手煞車，或自排車沒打回P檔，扣幾分？","扣十六分","扣八分","扣三十二分","終點下車前沒熄火、沒拉手煞車或沒排回P檔，扣十六分。","全程道路行駛"],
+["一般道路行駛中停車或引擎熄火，扣幾分？","扣八分","扣十六分","扣三十二分","行駛中停車或熄火扣八分（換檔測試中熄火是三十二分）。","全程道路行駛"],
+["起點和終點熄火，算不算「行駛中熄火」扣八分？","不算","算，扣八分","只有終點算","起點和終點熄火不算。","全程道路行駛"],
+["「其他技術操作」每項扣幾分？合計最多扣幾分？","每項扣兩分，最多扣十八分","每項扣四分，最多扣二十分","每項扣兩分，最多扣十分","其他技術操作每項扣兩分，合計最多扣十八分。","技術操作"],
+["車輪已經停了，還繼續轉方向盤，算哪一類？","技術操作不當，扣兩分","扣十六分","不扣分","車輪停了還轉方向盤，屬於其他技術操作，扣兩分。","技術操作"],
+["下列哪一項屬於「技術操作，扣兩分」？","雨刷操作不當","沒繫安全帶","壓到實線","其他操作不當（例如雨刷）扣兩分；安全帶和壓實線都是三十二分。","技術操作"],
+["轉彎時方向盤的正確操作是？","雙手操作，先推送後交叉","單手快速轉","先交叉後推送","轉彎一定要雙手操作方向盤，先推送後交叉，轉完記得關方向燈。","我自己要注意"],
+["起駛前流程中，發動引擎之前要先做什麼？","踩煞車、確認P檔","放開手煞車","打方向燈","順序：繫安全帶 → 踩煞車確認P檔再發動 → 檢查儀表。","我自己要注意"],
+["起駛前流程中，「放手煞車」的下一步是？","打方向燈","繫安全帶","檢查儀表","……踩煞車打D檔 → 放手煞車 → 打方向燈 → 轉頭看後照鏡和死角 → 起步。","我自己要注意"],
+["起駛前流程的第一步是？","繞車一圈看車底和輪胎","上車繫安全帶","發動引擎","第一步：繞車一圈看車底和輪胎，再上車調座椅、頭枕、後照鏡。","我自己要注意"],
+["遇到停止線時，哪些情況車頭都不能超過？","紅燈、平交道、斑馬線都不能","只有紅燈不能","平交道可以超過一點點","不管是紅燈、平交道還是斑馬線，車頭都不能超過停止線。","我自己要注意"],
+["車子停住時要轉方向盤，正確做法是？","不要原地轉，要邊動邊轉","停住時轉比較好轉","用力轉到底再起步","車子停住時不要原地轉方向盤，要邊動邊轉。","我自己要注意"],
+["上車前檢查輪胎，要確認什麼？","胎壓、胎紋正常","輪胎品牌一樣","輪框乾淨","第一步：胎壓、胎紋檢查正常，再看底盤。","上下車口令"],
+["上車前看車底（底盤），要確認哪三件事？","無油漬、無異物、無小動物","有沒有積水、有沒有灰塵、有沒有刮傷","排氣管、保險桿、車牌","底盤要確認：無油漬、無異物、無小動物。","上下車口令"],
+["上車開車門要用什麼方式？","二段式開門","一次把門全部打開","門開一點點就直接坐進去","二段式開門：先開約十公分，確認左右沒有來車，才開門進入。","上下車口令"],
+["二段式開門，第一段先開大約多少？","大約十公分","大約三十公分","直接全開","先開門十公分，確認「左無來車，右無來車」才進入。","上下車口令"],
+["開門前要念出什麼口令？","左無來車，右無來車","儀表正常","準備起步","開門前要看左右並念出「左無來車，右無來車」。","上下車口令"],
+["坐進車內後，第二步要做什麼？","調整座椅、椅背、頭枕，再繫上安全帶","先發動引擎","先打方向燈","第二步：調整座椅、調整椅背、枕頭（頭枕），繫上安全帶。","上下車口令"],
+["鑰匙轉到「紅火」（電源開）之後，先做什麼？","調後照鏡","發動引擎","打 D 檔","key 開紅火，先調後照鏡，接著才檢查儀表。","上下車口令"],
+["調後照鏡的順序是？","左後視鏡 → 右後視鏡 → 室內後視鏡","室內後視鏡 → 左後視鏡 → 右後視鏡","右後視鏡 → 左後視鏡 → 室內後視鏡","順序：左後視鏡、右後視鏡、室內後視鏡。","上下車口令"],
+["調完後照鏡，儀表要檢查幾項？","五項","三項","七項","儀表檢查五項：引擎水溫、油量表、手剎車、機油、電瓶，指示燈正常。","上下車口令"],
+["儀表檢查的五項是哪些？","引擎水溫、油量表、手剎車、機油、電瓶","時速、轉速、里程、水溫、油量","胎壓、冷氣、音響、大燈、雨刷","五項：『引擎水溫』『油量表』『手剎車』『機油』『電瓶』指示燈正常。","上下車口令"],
+["儀表檢查完，接著腳煞車要試踩幾下？","三下","一下","五下","接著試踩腳剎車三下（手排車是踩離合器）。","上下車口令"],
+["發動引擎前，要確認哪兩件事？","確認 P 檔、確認手剎車","確認 D 檔、確認方向燈","確認油門、確認喇叭","確認 P 檔（手排是空檔）、確認手剎車後，才發動引擎。","上下車口令"],
+["發動引擎之後，要對考官說什麼？","報告考官：儀表正常","報告考官：準備好了","不用說話，直接起步","發動引擎後，報告考官「儀表正常」。","上下車口令"],
+["起步動作的第一步是？","先打左方向燈，擺頭左右查看","先放手剎車","先打右方向燈","起步動作：先打左燈，擺頭左右查看，再打檔、放手剎。","上下車口令"],
+["起步打檔、放手剎後，前進一下（一到二秒）接著要做什麼？","打右方向燈，開始考試","停車熄火","打左方向燈","打檔放手剎，前進一下（一到二秒）後就打右燈，開始考試。","上下車口令"],
+["考試完成回來，正確的順序是？","停車打 P 檔 → 拉手剎車 → 熄火 → 解開安全帶 → 二段式開門下車","熄火 → 打 P 檔 → 下車 → 拉手剎車","打 P 檔 → 直接開門下車 → 再回來熄火","考試完成回來：停車打 P 檔（手排空檔）、拉手剎車、熄火，解開安全帶，二段式開門。","上下車口令"],
+["考完下車，做到哪一步才算完成？","下車把車門關好","停好車熄火","打 P 檔","下車、關門才算完成。","上下車口令"],
+["考完下車開門，要怎麼開？","一樣用二段式開門","一次把門全開","先開門再看後照鏡","下車時也要二段式開門：先開一點、確認左右沒來車再下車。","上下車口令"],
+];
+const KEY='drivequiz_v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{wrong:[],hist:[]}}catch(e){return{wrong:[],hist:[]}}};
+const save=d=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app');
+let st=null;
+
+function home(){
+  const d=load();
+  const h=d.hist.slice(-10);
+  const cats=[...new Set(BANK.map(b=>b[5]))];
+  app.innerHTML=`
+  <details class="card nt" open><summary><h2 style="display:inline">場考扣分總表</h2> <small class="note">（滿分 100、70 分及格）</small></summary>
+<p class="note">扣 32 分：犯一次就不及格。扣 16 分：犯兩次就不及格。</p>
+<h3 style="color:#c22c1b;margin:14px 0 4px">扣 32 分（一次就不及格）</h3><ul>
+<li>上車前沒察看車輛四周、車底、輪胎</li><li>沒繫安全帶</li><li>起駛前沒打方向燈</li><li>起駛前沒轉頭看後照鏡、檢查死角，沒暫停讓人車先過</li>
+<li><b>S 彎前進時車輪壓線</b></li><li>闖紅燈；紅燈停車前輪超過停止線</li>
+<li>平交道沒停車察看；在平交道上停車、換檔或熄火；平交道起駛前沒轉頭看</li>
+<li>下坡放空檔或熄火</li><li>換檔穩定測試中壓線或熄火</li><li>斑馬線沒減速、沒讓行人；斑馬線前停車車頭超過停止線</li>
+<li>轉彎、變換車道前沒打方向燈或沒轉頭看</li><li>行駛中壓到<b>實線</b></li><li>開車用手機</li><li>沒完成考驗或漏考一項</li></ul>
+<h3 style="color:#b8860b;margin:14px 0 4px">扣 16 分（兩次就不及格）</h3><ul>
+<li><b>路邊停車、倒車入庫：車輪壓線，或沒停進範圍</b>（只能倒車一次完成；壓線也要做完）</li>
+<li>自排車發動時不在 P 檔或沒踩煞車</li><li>起駛前沒放手煞車或沒檢查煞車</li><li>接近平交道沒減速</li>
+<li>上坡倒退 15 公分以上；坡道熄火（每次都扣）；坡道沒停在範圍內</li>
+<li>轉彎後方向燈一直亮著（每次都扣）</li><li>行駛中壓到<b>虛線</b></li><li>左腳踩煞車；前進中打到倒檔；單手握方向盤</li>
+<li>終點下車前沒熄火、沒拉手煞車、沒打回 P 檔</li></ul>
+<h3 style="margin:14px 0 4px">扣 8 分</h3><ul>
+<li>倒車入庫時熄火（每次都扣）</li><li>S 彎倒車時往前修正（每次都扣）；S 彎中途停車（最多扣兩次）</li><li>一般道路行駛中停車或熄火（起點、終點熄火不算）</li></ul>
+<h3 style="margin:14px 0 4px">扣 4 分、扣 2 分</h3><ul>
+<li>扣 4 分：起駛前沒調整座椅、頭枕、後照鏡</li><li>扣 2 分（其他技術操作，最多扣 18 分）：例如雨刷操作不當、車輪停了還在轉方向盤</li></ul>
+<p class="note">不扣分：普通小型車 S 彎<b>倒車</b>時壓線。考驗順序：路邊停車 → 倒車入庫 → S 彎 → 交叉路口 → 平交道 → 上下坡 → 換檔穩定 → 斑馬線 → 終點。</p>
+</details>
+
+  <details class="card nt"><summary><h2 style="display:inline">路考筆記：上車、下車口令</h2> <small class="note">（點開看）</small></summary>
+   <p class="note">一邊做動作一邊念，<span class="say">黃底</span>＝要念出口的話。</p>
+   <p style="margin:8px 0 4px"><b>🔊 聽朗讀（約 2 分半）</b><br><audio controls preload="none" src="kcheck.mp3" style="width:100%;margin-top:4px"></audio></p>
+   <ol class="steps">
+    <li><b>車外檢查</b><ul><li>胎壓、胎紋檢查正常</li><li>看底盤：<span class="say">無油漬、無異物、無小動物</span></li><li>二段式開門：先開約 <b>10 公分</b>，看左右 <span class="say">左無來車，右無來車</span>，才開門進入</li></ul></li>
+    <li><b>坐好</b><ul><li>調整座椅 → 椅背 → 頭枕 → 繫上安全帶</li></ul></li>
+    <li><b>鑰匙開紅火（電源 ON）</b><ul><li>先調後照鏡：<b>左後 → 右後 → 室內</b></li><li>儀表五項（手指出來）：<span class="say">引擎水溫、油量表、手剎車、機油、電瓶，指示燈正常</span></li><li>試踩腳剎車 <b>三下</b></li><li>確認 <b>P 檔</b>、確認手剎車</li><li>發動引擎：<span class="say">報告考官，儀表正常</span></li></ul></li>
+    <li><b>起步動作</b><ul><li>先打<b>左</b>燈，擺頭左右查看</li><li>打檔、放手剎，前進一下（1～2 秒）</li><li>打<b>右</b>燈，開始考試</li></ul></li>
+    <li><b>考試完成回來</b><ul><li>停車 → <b>P 檔</b> → 拉手剎車 → 熄火</li><li>解開安全帶 → 二段式開門</li><li>下車、<b>關門才算完成</b></li></ul></li>
+   </ol>
+   <p class="note">練這段：下面「只練某一段」選「上下車口令」。</p>
+  </details>
+  
+  <details class="card nt"><summary><h2 style="display:inline">S 型（曲線進退）口訣</h2> <small class="note">（點開看）</small></summary>
+   
+  <p class="note">整理自：<b>教練口訣</b>、<b>華豐考場影片</b>、<b>模擬器比較</b>。</p>
+  <ol class="steps">
+   <li><b>前進</b>
+    <ul><li>右轉進 S：<b>車頭到了才轉</b>，方向燈不能斷；進去後方向盤打正、慢慢往前（華豐）</li>
+    <li><span class="say">前門把手對到白線 → 左打到底</span>（教練）</li>
+    <li>眼睛看要去的路；內輪差 → <b>車頭走外側</b>，前門把和內側的線保持固定距離，前輪不能壓線（華豐）</li>
+    <li><span class="say">A 柱下角對到島 → 開始慢慢回方向盤，經過正中間直接往右</span>（教練＋模擬器）<br>
+     <span class="note">不要回正直直往前開：路還在往左彎，右前輪會壓到右邊的線。回的時候右邊線變近＝回太早，多留一點左；左邊島變近＝回太慢。</span></li>
+    <li>右彎一樣：門把和內側的線固定距離，看出口（華豐）</li>
+    <li><b>後輪過了白線就可以停</b> → 打 R 檔（華豐）</li></ul></li>
+   <li><b>倒車</b>
+    <ul><li><span class="say">方向盤往哪打，車尾就往哪走</span>　哪邊太近，方向盤就往另一邊轉一點</li>
+    <li>先往右倒：看右邊後照鏡裡後輪（門把）跟線的距離，<b>變遠就多打、靠近就回</b>（華豐）</li>
+    <li>一次只修 1/4 圈，車子要很慢，修完看 1～2 秒再決定</li>
+    <li>中間換邊：車身跟中間平行、後輪到兩個彎交接的地方，慢慢轉到另一邊（不要一次打到底）</li>
+    <li><span class="say">兩邊島都看得到就繼續，一邊消失看另一邊，看到開口就回正</span>（華豐）</li>
+    <li>退出 S：打方向燈，<b>後輪最靠近安全島時往右打到底</b>，注意後方來車（華豐）</li></ul></li>
+   <li><b>前進比較卡的原因</b>
+    <ul><li>進 S 前車子沒擺正在中間 → 先擺正、速度最慢再進去</li>
+    <li>等線很近才一次打很多 → 一邊開一邊小修</li>
+    <li>眼睛只盯車頭 → 看遠一點、看出口</li></ul></li>
+  </ol>
+  <p class="note">模擬器的車打到底轉得比駕訓班的車小，示範的方向盤沒有真的打到底，看「時機」就好。每個人座椅高度不同，參考點請在駕訓班車上跟教練對一次。</p>
+  </details>
+  <div class="card"><h2>開始測驗</h2>
+   <p class="note">題庫共 ${BANK.length} 題。答完每題會馬上告訴你對錯和原因，最後算分數，七十分以上算及格。</p>
+   <button class="btn main" data-m="r20">隨機二十題</button>
+   <div class="row">
+    <button class="btn alt" data-m="all">全部 ${BANK.length} 題</button>
+    <button class="btn alt" data-m="wrong" ${d.wrong.length?'':'disabled'}>只練錯過的題（${d.wrong.length} 題）</button>
+   </div>
+  </div>
+  <div class="card"><h2>只練某一段</h2>
+   <div class="row">${cats.map(c=>`<button class="btn alt" data-c="${esc(c)}">${esc(c)}<br><small>${BANK.filter(b=>b[5]===c).length} 題</small></button>`).join('')}</div>
+  </div>
+  <div class="card"><h2>最近成績</h2>
+   ${h.length?`<div class="hist">${h.map(x=>`<div class="${x<70?'low':''}" style="height:${Math.max(4,x)}%"><span>${x}</span></div>`).join('')}</div>
+   <p class="note">最近 ${h.length} 次，紅色是沒到七十分。</p>
+   <button class="btn alt" id="clr">清除成績和錯題紀錄</button>`:'<p class="note">還沒有做過測驗，做完會在這裡顯示。</p>'}
+  </div>`;
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+    const m=b.dataset.m;let ids=BANK.map((_,i)=>i);
+    if(m==='r20')ids=shuffle(ids).slice(0,20);
+    else if(m==='wrong')ids=shuffle(load().wrong.filter(i=>i<BANK.length));
+    else ids=shuffle(ids);
+    start(ids);
+  });
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>start(shuffle(BANK.map((_,i)=>i).filter(i=>BANK[i][5]===b.dataset.c))));
+  const c=document.getElementById('clr');
+  if(c)c.onclick=()=>{if(c.dataset.sure){save({wrong:[],hist:[]});home()}else{c.dataset.sure=1;c.textContent='再按一次確認清除'}};
+}
+
+function start(ids){st={ids,i:0,ok:0,wrongs:[]};ask();window.scrollTo(0,0)}
+
+function ask(){
+  const n=st.ids[st.i],b=BANK[n];
+  const opts=shuffle([b[1],b[2],b[3]]);
+  app.innerHTML=`
+  <div class="prog"><span>第 ${st.i+1} / ${st.ids.length} 題</span><span>答對 ${st.ok} 題</span></div>
+  <div class="bar"><i style="width:${st.i/st.ids.length*100}%"></i></div>
+  <div class="card" style="margin-top:14px">
+   <span class="tag">${esc(b[5])}</span>
+   <div class="q">${esc(b[0])}</div>
+   <div id="opts">${opts.map((o,k)=>`<button class="btn" data-k="${k}">${'ABC'[k]}．${esc(o)}</button>`).join('')}</div>
+   <div id="fb"></div>
+  </div>
+  <button class="btn alt" id="quit">結束，回首頁</button>`;
+  document.getElementById('quit').onclick=home;
+  const btns=[...app.querySelectorAll('#opts .btn')];
+  btns.forEach(btn=>btn.onclick=()=>{
+    const pick=opts[btn.dataset.k],right=pick===b[1];
+    btns.forEach(x=>{x.disabled=true;if(opts[x.dataset.k]===b[1])x.classList.add('right')});
+    if(right)st.ok++;else{btn.classList.add('wrong');st.wrongs.push({n,pick})}
+    const last=st.i===st.ids.length-1;
+    document.getElementById('fb').innerHTML=`
+     <div class="fb ${right?'':'no'}"><b>${right?'答對了！':'答錯了，正確答案是：'+esc(b[1])}</b>${esc(b[4])}</div>
+     <button class="btn main" id="nx">${last?'看分數':'下一題'}</button>`;
+    const nx=document.getElementById('nx');nx.focus();
+    nx.onclick=()=>{st.i++;if(st.i<st.ids.length){ask();window.scrollTo(0,0)}else finish()};
+  });
+}
+
+function finish(){
+  const total=st.ids.length,score=Math.round(st.ok/total*100);
+  const d=load();
+  const wset=new Set(d.wrong);
+  st.ids.forEach(n=>wset.delete(n));            // 這次答對的從錯題本移除
+  st.wrongs.forEach(w=>wset.add(w.n));           // 這次答錯的加進錯題本
+  d.wrong=[...wset];d.hist.push(score);d.hist=d.hist.slice(-30);save(d);
+  const pass=score>=70;
+  app.innerHTML=`
+  <div class="card" style="text-align:center">
+   <div class="note">這次分數</div>
+   <div class="score ${pass?'pass':'fail'}">${score}</div>
+   <h2>${pass?'及格！':'還沒及格，再練一次'}</h2>
+   <p class="note">共 ${total} 題，答對 ${st.ok} 題，答錯 ${total-st.ok} 題。</p>
+   <div class="row">
+    <button class="btn main" id="again">再做一次</button>
+    ${st.wrongs.length?'<button class="btn alt" id="redo">只重做這次錯的題</button>':''}
+   </div>
+   <button class="btn alt" id="home">回首頁</button>
+  </div>
+  ${st.wrongs.length?`<div class="card"><h2>答錯的題目</h2><ul class="wl">${st.wrongs.map(w=>{const b=BANK[w.n];return`<li><div>${esc(b[0])}</div><div class="y">你選：${esc(w.pick)}</div><div class="a">正確：${esc(b[1])}</div><div class="note">${esc(b[4])}</div></li>`}).join('')}</ul></div>`:'<div class="card"><h2>全對，太厲害了！</h2></div>'}`;
+  const same=st.ids.slice(),wr=st.wrongs.map(w=>w.n);
+  document.getElementById('again').onclick=()=>start(same.length===20&&same.length<BANK.length?shuffle(BANK.map((_,i)=>i)).slice(0,20):shuffle(same));
+  const r=document.getElementById('redo');if(r)r.onclick=()=>start(shuffle(wr));
+  document.getElementById('home').onclick=home;
+  window.scrollTo(0,0);
+}
+home();
+}
+</script>
+</body>
+</html>
