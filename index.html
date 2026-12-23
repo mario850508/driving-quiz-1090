@@ -132,8 +132,8 @@ function home(){
   const y=view==='home'?scrollY:0;
   let nx=P.last?P.last[0]:1;if(P.a[nx]){let k=nx;while(k<=1090&&P.a[k])k++;if(k>1090){k=1;while(k<=1090&&P.a[k])k++}nx=k}
   const bk=bookList().length,last=P.h.slice(-1)[0];
-  go('home',`${nx>1090?'<div class="card"><b>1090 題全部做過一遍了！</b><p class="note">接下來練錯題，或考模擬考。</p></div>':`<button class="big" data-go="${nx}">${P.last?'接著做':'開始做'}　第 ${nx} 題<small>筆試${String(uOf(nx)+1).padStart(2,'0')}，答完馬上看解析</small></button>`}
-  <div class="two"><button class="btn main" data-x="lis">🎧 聽題作答<small style="color:#dfe6f5">像電腦版，聽完按 1 2 3</small></button><a class="btn" href="exam.html" style="display:block;text-decoration:none;text-align:center;color:inherit">🚗 場考扣分與測驗<small>扣 32／16／8 分項目</small></a></div><div class="two"><button class="btn" data-x="book">錯題本<small>${bk} 題要複習</small></button><button class="btn" data-x="exam">模擬考 40 題<small>${last?'上次 '+last[1]+' 分':'85 分及格'}</small></button></div>
+  go('home',`${lisBig()}${nx>1090?'<div class="card"><b>1090 題全部做過一遍了！</b><p class="note">接下來練錯題，或考模擬考。</p></div>':`<button class="big" style="background:var(--navy);color:#fff;margin-top:10px" data-go="${nx}">📝 看題目作答　${P.last?'接著做':'開始做'}第 ${nx} 題<small style="color:#dfe6f5">筆試${String(uOf(nx)+1).padStart(2,'0')}，答完馬上看解析</small></button>`}
+  <div class="two"><button class="btn" data-x="lis">🎧 選別份聽<small>23 份聽題，自己挑</small></button><a class="btn" href="exam.html" style="display:block;text-decoration:none;text-align:center;color:inherit">🚗 場考扣分與測驗<small>扣 32／16／8 分項目</small></a></div><div class="two"><button class="btn" data-x="book">錯題本<small>${bk} 題要複習</small></button><button class="btn" data-x="exam">模擬考 40 題<small>${last?'上次 '+last[1]+' 分':'85 分及格'}</small></button></div>
   ${U.map(([a,b],u)=>{let o=0,w=0;for(let n=a;n<=b;n++){if(P.a[n])P.a[n][1]?o++:w++}const t=b-a+1,p=PART.find(x=>x[0]===u);
     return(p?(u?'</div>':'')+`<h2>${p[1]}</h2><div class="units">`:'')+`<button class="u" data-u="${u}"><div><b>筆試${String(u+1).padStart(2,'0')}</b><span>${o+w} / ${t}</span></div><div><span>第 ${a}～${b} 題</span>${w?`<span class="no">錯 ${w}</span>`:''}</div><div class="bar"><i style="width:${o/t*100}%"></i><i style="width:${w/t*100}%"></i></div></button>`}).join('')}</div>
   <h2>其他</h2>
@@ -186,6 +186,8 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')
 
 // ---------- 聽題作答（獨立網站版；由 make_standalone.py 插進主程式裡，可以直接用 Q、P、rec、go、home、pic、esc、auto）
 let LS=null,lisTm=null;
+function lisBig(){const st=lsLoad(),u=st.cur||0,s=st['u'+u],d=s?Object.keys(s.ans||{}).length:0;
+  return `<button class="big" data-lu="${u}">🎧 聽題作答　${d?'接著聽':'開始聽'}筆試${String(u+1).padStart(2,'0')}<small>聽題目，念完按 1、2、3，答對自動跳下一題（跟電腦版一樣）</small></button>`}
 const LSK='bs1090_lis';
 const lsLoad=()=>{try{return JSON.parse(localStorage.getItem(LSK))||{}}catch(e){return{}}};
 const lsSave=o=>{try{localStorage.setItem(LSK,JSON.stringify(o))}catch(e){}};
@@ -198,7 +200,7 @@ async function lisPick(){
   ${U.map(([a,b],u)=>{const s=st['u'+u],d=s?Object.keys(s.ans||{}).length:0;const p=PART.find(x=>x[0]===u);
     return(p?(u?'</div>':'')+`<h2>${p[1]}</h2><div class="units">`:'')+`<button class="u" data-lu="${u}"><div><b>筆試${String(u+1).padStart(2,'0')}</b><span>${d?'聽過 '+d+' / '+(b-a+1):'約 '+Math.round(L[u].qs.slice(-1)[0][2]/60+0.5)+' 分鐘'}</span></div><div><span>第 ${a}～${b} 題</span></div></button>`}).join('')}</div>`)}
 async function lisOpen(u){
-  const L=await lisData(),V=L[u],st=lsLoad(),S=st['u'+u]||(st['u'+u]={ans:{},last:-1});
+  const L=await lisData(),V=L[u],st=lsLoad(),S=st['u'+u]||(st['u'+u]={ans:{},last:-1});st.cur=u;lsSave(st);
   let rate=1;try{rate=+localStorage.getItem('bs1090_rate')||1}catch(e){}
   go('lis1',`<div class="top"><button data-x="lis">‹ 選別份</button><span>聽題　筆試${String(u+1).padStart(2,'0')}</span></div>
   <audio id="la" controls preload="auto" src="audio/${V.f}" style="width:100%"></audio>
