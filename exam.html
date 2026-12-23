@@ -162,25 +162,85 @@ function home(){
   const h=d.hist.slice(-10);
   const cats=[...new Set(BANK.map(b=>b[5]))];
   app.innerHTML=`
-  <details class="card nt" open><summary><h2 style="display:inline">場考扣分總表</h2> <small class="note">（滿分 100、70 分及格）</small></summary>
-<p class="note">扣 32 分：犯一次就不及格。扣 16 分：犯兩次就不及格。</p>
+  <details class="card nt" open><summary><h2 style="display:inline">九關扣分（照華豐現場牌子）</h2></summary>
+<p class="note">滿分 100、70 分及格。<b style="color:#c22c1b">扣 32 分＝犯一次就不及格</b>；扣 16 分犯兩次就不及格。「連續扣分」＝每犯一次就再扣一次。點每一關打開看。</p>
+<style>.kd{border-top:1px solid #ccd1da;padding:4px 0}.kd summary{font-weight:700}.kd ul{margin:4px 0 8px;padding-left:22px}.kd li{margin:3px 0}.k32{color:#c22c1b;font-weight:700}.k16{color:#b8860b;font-weight:700}.k8{font-weight:700}</style>
+<details class="kd"><summary>第 1 關　平行路邊停車</summary><ul>
+<li>車輪壓管線，或沒停進指定範圍 <span class="k16">扣 16</span><br><small>只能倒車 1 次完成；壓線後還是要繼續做完，前輪要停進指定線內</small></li>
+<li>熄火（連續扣分）<span class="k8">扣 8</span></li></ul></details>
+<details class="kd"><summary>第 2 關　倒車入庫</summary><ul>
+<li>車輪壓管線，或沒停進指定範圍 <span class="k16">扣 16</span><br><small>只能倒車 1 次完成；壓線後還是要繼續做完，前輪要停進指定線內</small></li>
+<li>熄火（連續扣分）<span class="k8">扣 8</span></li></ul></details>
+<details class="kd"><summary>第 3 關　曲線進退（S 型）</summary><ul>
+<li><b>前進時</b>車輪壓管線 <span class="k32">扣 32</span></li>
+<li>倒車時壓管線 扣 16 —— <b>普通小型車這項不扣分</b></li>
+<li>普小倒車時往前修正（連續扣分，修正後不用回倒車起點）<span class="k8">扣 8</span></li>
+<li>中途熄火或停車 <span class="k8">扣 8</span><br><small>熄火每次都扣；停車最多扣 2 次</small></li></ul></details>
+<details class="kd"><summary>第 4 關　交叉路口（牌子寫「交岔路口」）</summary><ul>
+<li>闖紅燈 <span class="k32">扣 32</span></li>
+<li>紅燈停車時前輪超過停止線 <span class="k32">扣 32</span></li></ul></details>
+<details class="kd"><summary>第 5 關　鐵路平交道（含捷運）</summary><ul>
+<li>不停車察看，或闖越平交道（警鈴已響、閃光號誌已亮還硬闖）<span class="k32">扣 32</span></li>
+<li>在平交道上停車；車身在軌道範圍內換檔或熄火 <span class="k32">扣 32</span></li>
+<li>停車時車頭（前懸）超過停止線 <span class="k32">扣 32</span></li>
+<li>接近平交道沒減速慢行 <span class="k16">扣 16</span><br><small>要放開油門、輕踩煞車；看到平交道標誌或標線後，車速降到每小時 15 公里以下</small></li>
+<li>起駛前沒轉頭看後照鏡、檢查死角，沒注意有無障礙或人車 <span class="k32">扣 32</span></li></ul></details>
+<details class="kd"><summary>第 6 關　上下坡道</summary><ul>
+<li>車輪壓管線 <span class="k16">扣 16</span></li>
+<li>上坡倒退 15 公分以上（連續扣分）<span class="k16">扣 16</span></li>
+<li>在坡道上熄火（連續扣分）<span class="k16">扣 16</span></li>
+<li>沒在限定範圍內停車 <span class="k16">扣 16</span></li>
+<li>下坡放空檔，或把引擎熄火 <span class="k32">扣 32</span></li></ul></details>
+<details class="kd"><summary>第 7 關　換檔穩定測試</summary><ul>
+<li>手排車在 45 公尺管線內沒依序換到 3 檔 扣 16 <small>（自排車沒有這項）</small></li>
+<li>行駛中車輪壓管線，或熄火 <span class="k32">扣 32</span></li></ul></details>
+<details class="kd"><summary>第 8 關　斑馬線（牌子寫「行人穿越道線」）</summary><ul>
+<li>沒減速慢行，或沒暫停讓行人先過 <span class="k32">扣 32</span></li>
+<li>停車時車頭（前懸）超過停止線 <span class="k32">扣 32</span></li>
+<li>起駛前沒轉頭看後照鏡、檢查死角，沒注意有無人車 <span class="k32">扣 32</span></li></ul></details>
+<details class="kd"><summary>第 9 關　起終點（起點的「行車前檢查及起駛前動作」牌）</summary><ul>
+<li>上車前沒察看車輛四周、車底和輪胎有沒有異物 <span class="k32">扣 32</span></li>
+<li>起駛前沒調整座椅、頭枕或後照鏡（要一邊口誦一邊做）扣 4</li>
+<li>沒依規定繫安全帶 <span class="k32">扣 32</span></li>
+<li>起駛前沒檢查儀表：溫度、油量、煞車、充電、機油（要口誦並指出來）扣 4</li>
+<li>自排車發動引擎時不在 P 檔，或沒踩煞車 <span class="k16">扣 16</span><small>（手排車：沒放空檔或沒踩離合器）</small></li>
+<li>起駛前沒放開手煞車，沒檢查煞車作用 <span class="k16">扣 16</span></li>
+<li>起駛前沒打方向燈 <span class="k32">扣 32</span></li>
+<li>起駛前沒轉頭看後照鏡、檢查死角，沒注意前後左右；沒暫停讓行進中的人車先過 <span class="k32">扣 32</span></li>
+<li>終點：起點和終點熄火不算「中途熄火」</li></ul></details>
+<details class="kd"><summary>全程都會看（岔路牌＋評分標準表）</summary><ul>
+<li>變換車道、轉彎前沒打方向燈，或沒轉頭看後照鏡、檢查死角，沒注意有無障礙或人車 <span class="k32">扣 32</span><br><small>岔路牌中文寫 32 分（英文寫 16，以中文為準）</small></li>
+<li>變換車道、轉彎後方向燈還一直亮著（連續扣分）<span class="k16">扣 16</span></li>
+<li>用左腳踩煞車 <span class="k16">扣 16</span>；前進中換到倒檔 <span class="k16">扣 16</span></li>
+<li>使用手機撥接或通話 <span class="k32">扣 32</span></li>
+<li>轉彎、變換車道時只用單手操作方向盤 <span class="k16">扣 16</span></li>
+<li>行駛中壓到<b>虛線</b>（黃、白虛線）<span class="k16">扣 16</span></li>
+<li>行駛中壓到<b>實線</b>（分向限制線、禁止變換車道線、邊線），或擦撞車輛、安全島、損壞設施 <span class="k32">扣 32</span></li>
+<li>中途停車或熄火（連續扣分，不含起點、終點熄火）<span class="k8">扣 8</span></li>
+<li>沒完成考驗，或漏考任何 1 科 <span class="k32">扣 32</span></li>
+<li>上下車開門前沒留意車側後方有沒有人車（要用兩段式開門）；沒按規定路線行駛或變換車道 —— 看板上這兩項的分數欄對不齊、看不清楚，考前問教練</li></ul></details>
+<details class="kd"><summary>其他技術操作（每項扣 2，合計最多扣 18）</summary><ul>
+<li>起步動作不當、油門控制不當、離合器操作不當、煞車（含手煞車）操作不當、車輪已經停了還繼續轉方向盤 —— 各扣 2，同一項可以連續扣</li></ul>
+<p class="note">現場還有「直線平衡駕駛」牌，那是機車考的，汽車不用考。評分表上的「曲巷調頭」普通小型車免考，「狹橋」華豐的九關裡也沒有。</p></details>
+</details>
+<details class="card nt"><summary><h2 style="display:inline">依扣分整理：扣 32／16／8 有哪些</h2> <small class="note">（點開看）</small></summary>
 <h3 style="color:#c22c1b;margin:14px 0 4px">扣 32 分（一次就不及格）</h3><ul>
 <li>上車前沒察看車輛四周、車底、輪胎</li><li>沒繫安全帶</li><li>起駛前沒打方向燈</li><li>起駛前沒轉頭看後照鏡、檢查死角，沒暫停讓人車先過</li>
 <li><b>S 彎前進時車輪壓線</b></li><li>闖紅燈；紅燈停車前輪超過停止線</li>
-<li>平交道沒停車察看；在平交道上停車、換檔或熄火；平交道起駛前沒轉頭看</li>
-<li>下坡放空檔或熄火</li><li>換檔穩定測試中壓線或熄火</li><li>斑馬線沒減速、沒讓行人；斑馬線前停車車頭超過停止線</li>
-<li>轉彎、變換車道前沒打方向燈或沒轉頭看</li><li>行駛中壓到<b>實線</b></li><li>開車用手機</li><li>沒完成考驗或漏考一項</li></ul>
+<li>平交道沒停車察看；在平交道上停車、換檔或熄火；平交道停車車頭超過停止線；平交道起駛前沒轉頭看</li>
+<li>下坡放空檔或熄火</li><li>換檔穩定測試中壓線或熄火</li><li>斑馬線沒減速、沒讓行人；斑馬線停車車頭超過停止線；斑馬線起駛前沒轉頭看</li>
+<li>轉彎、變換車道前沒打方向燈或沒轉頭看</li><li>行駛中壓到<b>實線</b>、擦撞</li><li>開車用手機</li><li>沒完成考驗或漏考一項</li></ul>
 <h3 style="color:#b8860b;margin:14px 0 4px">扣 16 分（兩次就不及格）</h3><ul>
 <li><b>路邊停車、倒車入庫：車輪壓線，或沒停進範圍</b>（只能倒車一次完成；壓線也要做完）</li>
-<li>自排車發動時不在 P 檔或沒踩煞車</li><li>起駛前沒放手煞車或沒檢查煞車</li><li>接近平交道沒減速</li>
-<li>上坡倒退 15 公分以上；坡道熄火（每次都扣）；坡道沒停在範圍內</li>
-<li>轉彎後方向燈一直亮著（每次都扣）</li><li>行駛中壓到<b>虛線</b></li><li>左腳踩煞車；前進中打到倒檔；單手握方向盤</li>
-<li>終點下車前沒熄火、沒拉手煞車、沒打回 P 檔</li></ul>
+<li>自排車發動時不在 P 檔或沒踩煞車</li><li>起駛前沒放手煞車或沒檢查煞車</li><li>接近平交道沒減速（15 公里以下）</li>
+<li>上下坡：壓線；上坡倒退 15 公分以上；坡道熄火（每次都扣）；沒停在範圍內</li>
+<li>轉彎後方向燈一直亮著（每次都扣）</li><li>行駛中壓到<b>虛線</b></li><li>左腳踩煞車；前進中打到倒檔；轉彎時單手握方向盤</li>
+<li>手排車 45 公尺內沒換到 3 檔</li></ul>
 <h3 style="margin:14px 0 4px">扣 8 分</h3><ul>
-<li>倒車入庫時熄火（每次都扣）</li><li>S 彎倒車時往前修正（每次都扣）；S 彎中途停車（最多扣兩次）</li><li>一般道路行駛中停車或熄火（起點、終點熄火不算）</li></ul>
+<li>路邊停車、倒車入庫時熄火（每次都扣）</li><li>S 彎倒車時往前修正（每次都扣）；S 彎中途熄火或停車（停車最多扣兩次）</li><li>一般道路行駛中停車或熄火（起點、終點熄火不算）</li></ul>
 <h3 style="margin:14px 0 4px">扣 4 分、扣 2 分</h3><ul>
-<li>扣 4 分：起駛前沒調整座椅、頭枕、後照鏡</li><li>扣 2 分（其他技術操作，最多扣 18 分）：例如雨刷操作不當、車輪停了還在轉方向盤</li></ul>
-<p class="note">不扣分：普通小型車 S 彎<b>倒車</b>時壓線。考驗順序：路邊停車 → 倒車入庫 → S 彎 → 交叉路口 → 平交道 → 上下坡 → 換檔穩定 → 斑馬線 → 終點。</p>
+<li>扣 4 分：起駛前沒調整座椅、頭枕、後照鏡；起駛前沒檢查儀表</li><li>扣 2 分（其他技術操作，最多扣 18 分）</li></ul>
+<p class="note">不扣分：普通小型車 S 彎<b>倒車</b>時壓線。</p>
 </details>
 
   <details class="card nt"><summary><h2 style="display:inline">路考筆記：上車、下車口令</h2> <small class="note">（點開看）</small></summary>
