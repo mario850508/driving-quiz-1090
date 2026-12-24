@@ -262,8 +262,13 @@ async function lisOpen(u){
   let rate=1;try{rate=+localStorage.getItem('bs1090_rate')||1}catch(e){}
   go('lis1',`<div class="top"><button data-x="lis">‹ 選別份</button><span>聽題　筆試${String(u+1).padStart(2,'0')}</span></div>
   <audio id="la" controls preload="auto" src="audio/${V.f}" style="width:100%"></audio>
+  <style>#lp{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:68px;margin:10px 0 4px;border:0;border-radius:16px;background:var(--yel);color:#1b1c1e;font-size:22px;font-weight:800;box-shadow:0 6px 18px -6px #f7c60099}
+  #lp .pi{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#1b1c1e;color:var(--yel);font-size:20px}
+  #lp.go{animation:lpz 1.6s ease-in-out infinite}#lp.on{background:var(--card);color:var(--ink);border:2px solid var(--bd);box-shadow:none;font-size:18px;min-height:56px}
+  @keyframes lpz{0%,100%{transform:scale(1)}50%{transform:scale(1.03);box-shadow:0 8px 26px -4px #f7c600cc}}@media(prefers-reduced-motion:reduce){#lp.go{animation:none}}</style>
+  <button id="lp" class="go" data-lp="1"><span class="pi">▶</span><span id="lpt">按這裡開始播放</span></button>
   <div class="row" id="lr" style="margin:6px 0 10px;font-size:15px">速度 ${[0.75,1,1.25,1.5].map(r=>`<button class="btn ${r===rate?'on':''}" style="width:auto;min-height:40px;padding:4px 10px" data-lr="${r}">${r} 倍</button>`).join('')}</div>
-  <div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b id="lq" style="font-size:20px">按上面的播放鍵開始</b><span id="ls" class="note"></span></div>
+  <div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b id="lq" style="font-size:20px">按上面黃色鍵開始播放</b><span id="ls" class="note"></span></div>
    <div id="lt"></div>
    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px">${[0,1,2].map(k=>`<button class="btn lk" data-lk="${k}" style="min-height:76px;font-size:30px" disabled>${k+1}</button>`).join('')}</div>
    <div id="lf" class="fb" role="status"></div><div id="le"></div>
@@ -279,7 +284,7 @@ async function lisOpen(u){
     if(k===Q[n].a&&auto&&i+1<qs.length)setTimeout(()=>{if($('la')===au&&act===i){au.currentTime=qs[i+1][1];au.play().catch(()=>{})}},600)}
   function draw(){
     const i=act,n=i>=0?qs[i][0]:null,q=n?Q[n]:null,a=n?S.ans[n]:null,open=q&&!a&&au.currentTime<qs[i][2];
-    $('lq').textContent=q?`第 ${n} 題`:'按上面的播放鍵開始';
+    $('lq').textContent=q?`第 ${n} 題`:au.paused?'按上面黃色鍵開始播放':'播放中，題目馬上開始…';
     $('ls').textContent=!q?'':open?'可以作答了':a?'':'這題已經結束';
     $('lt').innerHTML=q&&!S.hide?`<p class="q" style="font-size:18px;margin:8px 0">${esc(q.s)}</p>${pic(n)}${q.o.map((o,k)=>`<div class="note" style="color:var(--ink)">${k+1}．${esc(o)}</div>`).join('')}`:(q&&Q[n].i?pic(n):'');
     m.querySelectorAll('.lk').forEach(b=>{const k=+b.dataset.lk;b.disabled=!open;b.style.borderColor=a&&k===q.a?'var(--ok)':a&&k===a[0]&&!a[1]?'var(--no)':'';b.style.opacity=a?1:''});
@@ -297,8 +302,11 @@ async function lisOpen(u){
   au.addEventListener('seeking',()=>{prev=1e9});au.addEventListener('seeked',()=>{prev=au.currentTime;act=-2;tick()});
   // 上次聽到哪：從下一題接著
   let L0=S.last;if(L0>=0){if(S.ans[qs[L0][0]]&&L0+1<qs.length)L0++;const g=()=>{au.currentTime=qs[L0][1]};au.readyState>=1?g():au.addEventListener('loadedmetadata',g,{once:true});
-    $('lq').textContent=`上次聽到第 ${qs[S.last][0]} 題，按播放從第 ${qs[L0][0]} 題接著`}
+    $('lq').textContent=`上次聽到第 ${qs[S.last][0]} 題`;$('lpt').textContent=`按這裡從第 ${qs[L0][0]} 題接著聽`}
+  const lpS=()=>{const b=$('lp');if(!b||$('la')!==au)return;const on=!au.paused;b.className=on?'on':'go';b.querySelector('.pi').textContent=on?'❚❚':'▶';if(on||au.currentTime>0.5)$('lpt').textContent=on?'暫停':'繼續播放';if(act<0)draw()};
+  au.addEventListener('play',lpS);au.addEventListener('pause',lpS);
   m.onclick2=e=>{const b=e.target.closest('button');if(!b)return false;const d=b.dataset;
+    if(d.lp){au.paused?au.play().catch(()=>{}):au.pause();return true}
     if(d.lk!=null){if(act>=0)grade(act,+d.lk);return true}
     if(d.lr){rate=+d.lr;au.defaultPlaybackRate=au.playbackRate=rate;try{localStorage.setItem('bs1090_rate',rate)}catch(x){}m.querySelectorAll('[data-lr]').forEach(x=>x.classList.toggle('on',+x.dataset.lr===rate));return true}
     if(d.lj){const n=+d.lj,i=qs.findIndex(x=>x[0]===n);delete S.ans[n];save();au.currentTime=qs[i][1];au.play().catch(()=>{});draw();return true}
